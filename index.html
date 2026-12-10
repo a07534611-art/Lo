@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2/3/2026 | لوجي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-pink: #ff2a85;
+            --neon-purple: #9d4edd;
+            --neon-cyan: #00f5d4;
+            --bg-dark: #06030c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* خلفية 3D متحركة ونجوم وقلوب */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(255,42,133,0.15) 0%, rgba(157,78,221,0.08) 45%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+            animation: pulseGlow 6s infinite alternate ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+        }
+
+        /* الحاوية الرئيسية لكل مرحلة */
+        .stage {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 750px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeInStage 1s ease forwards;
+        }
+
+        .stage.active {
+            display: flex;
+        }
+
+        @keyframes fadeInStage {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 1. شاشة تسجيل الدخول المشفرة */
+        .login-card {
+            background: rgba(15, 10, 28, 0.75);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 42, 133, 0.35);
+            box-shadow: 0 0 35px rgba(255, 42, 133, 0.2), inset 0 0 20px rgba(157, 78, 221, 0.15);
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .lock-icon {
+            font-size: 3.2rem;
+            margin-bottom: 12px;
+            text-shadow: 0 0 20px var(--neon-pink);
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .login-title {
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #fff, var(--neon-pink), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-sub {
+            font-size: 0.95rem;
+            color: #cbbbe2;
+            margin-bottom: 25px;
+        }
+
+        .pass-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 245, 212, 0.4);
+            background: rgba(5, 2, 12, 0.85);
+            color: var(--neon-cyan);
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 3px;
+            outline: none;
+            transition: 0.3s;
+            margin-bottom: 18px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .pass-input:focus {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 42, 133, 0.4);
+        }
+
+        .btn-neon {
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-purple));
+            color: #fff;
+            border: none;
+            padding: 13px 38px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 42, 133, 0.5);
+            transition: 0.3s;
+        }
+
+        .btn-neon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 42, 133, 0.85);
+        }
+
+        .error-msg {
+            color: #ff4d6d;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            min-height: 22px;
+        }
+
+        /* 2. مشغل الفيديوهات الخمسة التلقائي */
+        .video-wrapper {
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 9 / 16;
+            max-height: 78vh;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(255, 42, 133, 0.6);
+            box-shadow: 0 0 40px rgba(255, 42, 133, 0.35);
+            background: #000;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-indicator {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 5;
+            background: rgba(0,0,0,0.45);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink);
+            transform: scale(1.25);
+        }
+
+        .dot.done {
+            background: var(--neon-cyan);
+        }
+
+        /* 3. الرسالة مع الأغنية */
+        .letter-box {
+            background: rgba(14, 8, 26, 0.78);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(157, 78, 221, 0.45);
+            box-shadow: 0 0 35px rgba(157, 78, 221, 0.25);
+            border-radius: 24px;
+            padding: 28px 24px;
+            width: 100%;
+            height: 68vh;
+            overflow-y: auto;
+            text-align: right;
+            line-height: 2;
+            font-size: 1.15rem;
+            color: #f8f0ff;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        .letter-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .letter-box::-webkit-scrollbar-thumb {
+            background: var(--neon-pink);
+            border-radius: 10px;
+        }
+
+        .letter-line {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            margin-bottom: 14px;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+        }
+
+        .letter-line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .next-btn-wrap {
+            margin-top: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+
+        .next-btn-wrap.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 4. الصورة وعبارة جايز الحلم يكون حقيقة */
+        .photo-frame {
+            background: rgba(15, 10, 28, 0.8);
+            padding: 16px;
+            border-radius: 24px;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 40px rgba(0, 245, 212, 0.3);
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            max-height: 55vh;
+            object-fit: cover;
+            border-radius: 16px;
+            display: block;
+        }
+
+        .dream-caption {
+            margin-top: 20px;
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 1.7rem;
+            color: #fff;
+            text-shadow: 0 0 12px var(--neon-cyan), 0 0 25px var(--neon-pink);
+            animation: neonFlicker 3s infinite alternate;
+        }
+
+        /* 5 & 6. العداد الزمني والجملة الختامية */
+        .counter-title {
+            font-size: 1.3rem;
+            color: #e0c3fc;
+            margin-bottom: 20px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 550px;
+            margin-bottom: 35px;
+        }
+
+        .time-card {
+            background: rgba(18, 10, 34, 0.85);
+            border: 1px solid rgba(255, 42, 133, 0.45);
+            box-shadow: 0 0 20px rgba(255, 42, 133, 0.2);
+            border-radius: 18px;
+            padding: 18px 8px;
+        }
+
+        .time-num {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px rgba(0, 245, 212, 0.6);
+            display: block;
+        }
+
+        .time-label {
+            font-size: 0.9rem;
+            color: #d8b4e2;
+        }
+
+        .final-quote-box {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 1.5s ease;
+            margin-top: 10px;
+            padding: 25px;
+            border-radius: 22px;
+            background: radial-gradient(circle, rgba(255,42,133,0.18) 0%, transparent 75%);
+        }
+
+        .final-quote-box.reveal {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .final-quote {
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 2.2rem;
+            line-height: 1.5;
+            color: #fff;
+            text-shadow: 
+                0 0 10px #fff,
+                0 0 20px var(--neon-pink),
+                0 0 40px var(--neon-pink),
+                0 0 70px var(--neon-purple);
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        .dev-signature {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.35);
+            z-index: 5;
+            letter-spacing: 1px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.06); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+        }
+
+        @keyframes neonFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        @media (max-width: 480px) {
+            .counter-grid { gap: 8px; }
+            .time-num { font-size: 1.5rem; }
+            .final-quote { font-size: 1.7rem; }
+            .letter-box { font-size: 1.05rem; height: 65vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ملف الأغنية في الخلفية (تشتغل أوتوماتيك بعد الفيديوهات) -->
+    <audio id="bg-music" src="song.mp3" preload="auto" loop></audio>
+
+    <!-- المرحلة 1: صفحة تسجيل الدخول -->
+    <section id="stage-login" class="stage active">
+        <div class="login-card">
+            <div class="lock-icon">🔐❤️</div>
+            <h1 class="login-title">عالمنا الخاص</h1>
+            <p class="login-sub">اكتبي تاريخ بداية حكايتنا عشان يفتح قلب الموقع</p>
+            <input type="password" id="password-input" class="pass-input" placeholder="••••••••" autocomplete="off">
+            <button id="login-btn" class="btn-neon">دخول</button>
+            <div id="error-msg" class="error-msg"></div>
+        </div>
+    </section>
+
+    <!-- المرحلة 2: الفيديوهات الخمسة تشتغل ورا بعض أوتوماتيك -->
+    <section id="stage-videos" class="stage">
+        <div class="video-wrapper">
+            <div class="video-indicator" id="video-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <video id="main-video" playsinline></video>
+        </div>
+    </section>
+
+    <!-- المرحلة 3: نزول الكلام مع الأغنية + زر Next -->
+    <section id="stage-letter" class="stage">
+        <div class="letter-box" id="letter-container"></div>
+        <div class="next-btn-wrap" id="next-wrap">
+            <button id="next-btn" class="btn-neon">Next ✨</button>
+        </div>
+    </section>
+
+    <!-- المرحلة 4: الصورة وتحتها عبارة جايز الحلم يكون حقيقة -->
+    <section id="stage-photo" class="stage">
+        <div class="photo-frame">
+            <img src="photo.jpg" alt="حلمنا" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80'">
+            <div class="dream-caption">جايز الحلم يكون حقيقة ✨</div>
+        </div>
+    </section>
+
+    <!-- المرحلة 5 و 6: العداد الزمني + الجملة الختامية المضيئة -->
+    <section id="stage-counter" class="stage">
+        <h2 class="counter-title">بقالنا مع بعض من يوم 2/3/2026</h2>
+        <div class="counter-grid">
+            <div class="time-card">
+                <span class="time-num" id="days">0</span>
+                <span class="time-label">يوم</span>
+            </div>
+            <div class="time-card">
+                <span class="time-num" id="hours">0</span>
+                <span class="time-label">ساعة</span>
+            </div>
+            <div class="time-card">
+                <span class="time-num" id="minutes">0</span>
+                <span class="time-label">دقيقة</span>
+            </div>
+            <div class="time-card">
+                <span class="time-num" id="seconds">0</span>
+                <span class="time-label">ثانية</span>
+            </div>
+        </div>
+
+        <div class="final-quote-box" id="final-quote-box">
+            <div class="final-quote">مع بعض حتى الموت..<br>سوا سوا على الموت ❤️♾️</div>
+        </div>
+    </section>
+
+    <div class="dev-signature">Dev/Ahmed Abdallah • Devvra</div>
+
+    <script>
+        /* ==========================================
+           1. إعدادات الملفات والباسورد
+           ========================================== */
+        const VALID_PASSWORDS = ["2/3/2026", "02/03/2026", "2-3-2026", "232026"];
+        const VIDEO_FILES = [
+            "video1.mp4",
+            "video2.mp4",
+            "video3.mp4",
+            "video4.mp4",
+            "video5.mp4"
+        ];
+        const START_DATE = new Date("2026-03-02T00:00:00");
+
+        /* ==========================================
+           2. الكلام المستخرج من الصور (منقح ومرتب)
+           ========================================== */
+        const LOVE_PARAGRAPHS = [
+            "أنا حياتي قبلك مكنش ليها أي طعم.. حبيبتي وروح قلبي، إنتي معايا إنتي حبيبتي وكل حاجة حلوة ليا 🌎💖",
+            "إنتي مالية عليا حياتي، إنتي جنبي وسندي وضهري.. عارفة يا بت إنتي من الحاجات الصح في حياتي وسط كل العك ده، إنتي اللي بضحك معاها من قلبي والضحكة تدوم طول ما إنتي في حياتي 😍❤️",
+            "إنتي اللي لازم تفضلي معايا مهما حصل لأني مش مستعد أنقص تاني من غيرك.. إنتي جنة في حد ذاتك، إنتي ذاتك شيء كبير، إنتي وسط الشر خير، إنتي بالنسبالي آية من الجمال.. إنتي الخيال 🥹💖",
+            "إنتي ضحكتك عاملة زي القمر اللي بيطلع وسط الليل الضلمة ينور الطريق.. إنتي كوم والباقي كوم، دا إنتي لما عينيكي تضحك السما بتزيد نجوم ✨🤍",
+            "اضحكي.. دي ضحكتك حياة، أيوة بحبك.. بحبك بكل تفاصيلك، بحبك علشان ضحكتك بترد فيا الروح، بحبك لأنك حتة من الجنة ❤️",
+            "اضحكي أصل بحب أشوف ضحكتك وأصلها بتنور في الرزق بالنسبالي.. بيتمثل وجودك في حياتي إنتي راحتي المتعبة، أحببتك جداً لدرجة إنك لما تغيبي بتغيب كل حاجة معاكي 🥹✨",
+            "إنتي إنسانة عظيمة بجد، أقسم بالله عمري ما شوفت بنت في جمالك ودينك وروحك الحلوة اللي بتحلي أي مكان بتبقي فيه.. أقول إيه ولا إيه وإنتي مفيش حاجة توصفك بجد، وإنتي كنتي سبب في هدايتي 🤍",
+            "بعد ما كنت خلاص فقدت الأمل إني أتغير جيتي إنتي ودخلتي حياتي وشقلبتيها.. وخليتي حياتي كلها حلال وخليتي هدفي الجنة وبس، غيرتي فيا حاجات كتير طبعاً مش هنعرف نعدها 👑💖",
+            "بحبك حب الدنيا دي في قلبي ليكي فيها.. أنا بس عايز أقولك إني مش بحبك أنا بعشقك، ولو في كلمة أكبر من بعشقك كنت قلتهالك، ولو في كلام يوصف حبي ليكي أو يوصف حتى ربع حبي ليكي 🥺❤️",
+            "أنا بحبك لدرجة إني مستعد أعمل أي حاجة وأخسر أي حاجة عشان نفضل مع بعض، وأفضل أعمل المستحيل عشان نبقى مع بعض.. لو الدنيا كلها قالت ده مستحيل هفضل أحاول عشان بجد إنتي ليا أنا وبس 🌎✨",
+            "وأنا عارف إن في النهاية حبي هو اللي هيفوز على الدنيا واللي فيها، وعارف إن ربنا حاسس بيا وهيستجيب لدعواتي ده لأن ربنا شايف أكيد أنا بحبك إزاي وإنتي بالنسبة لي إيه 🤍🤲",
+            "أنا أصلاً حياتي بقت حلوة بسببك إنتي ووجودك خلاني أرجع وأحب الحياة.. وحبيت حياتي عشان إنتي، وكل يوم ده من دعائي ربنا يحفظك ليا ويحميكي ويبعد عنك أي حاجة وحشة ويجعلك من نصيبي، كل صلاة بدعي إننا نبقى لبعض 🥰❤️"
+        ];
+
+        /* ==========================================
+           3. التنقل الأوتوماتيك بين المراحل
+           ========================================== */
+        const stages = {
+            login: document.getElementById("stage-login"),
+            videos: document.getElementById("stage-videos"),
+            letter: document.getElementById("stage-letter"),
+            photo: document.getElementById("stage-photo"),
+            counter: document.getElementById("stage-counter")
+        };
+
+        function switchStage(name) {
+            Object.values(stages).forEach(s => s.classList.remove("active"));
+            stages[name].classList.add("active");
+        }
+
+        // المرحلة 1: التحقق من الباسورد
+        const passInput = document.getElementById("password-input");
+        const loginBtn = document.getElementById("login-btn");
+        const errorMsg = document.getElementById("error-msg");
+
+        function handleLogin() {
+            const val = passInput.value.trim();
+            if (VALID_PASSWORDS.includes(val)) {
+                errorMsg.textContent = "";
+                // تهيئة الصوت للمتصفح عشان يشتغل أوتوماتيك بعد الفيديوهات
+                const music = document.getElementById("bg-music");
+                music.volume = 0.85;
+                startVideosSequence();
+            } else {
+                errorMsg.textContent = "التاريخ مش مظبوط.. جربي تاني ❤️";
+                passInput.style.borderColor = "#ff4d6d";
+            }
+        }
+
+        loginBtn.addEventListener("click", handleLogin);
+        passInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") handleLogin();
+        });
+
+        // المرحلة 2: تشغيل الفيديوهات الخمسة تلقائياً بالتتابع
+        const videoEl = document.getElementById("main-video");
+        const dots = document.querySelectorAll("#video-dots .dot");
+        let currentVidIndex = 0;
+
+        function startVideosSequence() {
+            switchStage("videos");
+            playVideoAtIndex(0);
+        }
+
+        function playVideoAtIndex(index) {
+            if (index >= VIDEO_FILES.length) {
+                startLetterAndMusic();
+                return;
+            }
+            currentVidIndex = index;
+            dots.forEach((d, i) => {
+                d.classList.remove("active", "done");
+                if (i < index) d.classList.add("done");
+                if (i === index) d.classList.add("active");
+            });
+
+            videoEl.src = VIDEO_FILES[index];
+            videoEl.play().catch(() => {
+                // في حال تعذر تشغيل فيديو معين ينتقل للي بعده أوتوماتيك
+                setTimeout(() => playVideoAtIndex(index + 1), 1500);
+            });
+        }
+
+        videoEl.addEventListener("ended", () => {
+            playVideoAtIndex(currentVidIndex + 1);
+        });
+
+        videoEl.addEventListener("error", () => {
+            // إذا لم يجد ملف الفيديو يمر للي بعده بسلاسة
+            setTimeout(() => playVideoAtIndex(currentVidIndex + 1), 800);
+        });
+
+        // المرحلة 3: نزول الكلام + تشغيل الأغنية في الخلفية
+        function startLetterAndMusic() {
+            switchStage("letter");
+            const music = document.getElementById("bg-music");
+            music.play().catch(e => console.log("Audio autoplay handled:", e));
+
+            const container = document.getElementById("letter-container");
+            container.innerHTML = "";
+
+            LOVE_PARAGRAPHS.forEach((text, idx) => {
+                const p = document.createElement("p");
+                p.className = "letter-line";
+                p.textContent = text;
+                container.appendChild(p);
+
+                setTimeout(() => {
+                    p.classList.add("visible");
+                    container.scrollTop = container.scrollHeight;
+
+                    // إظهار زر Next عند آخر فقرة
+                    if (idx === LOVE_PARAGRAPHS.length - 1) {
+                        setTimeout(() => {
+                            document.getElementById("next-wrap").classList.add("show");
+                        }, 1200);
+                    }
+                }, idx * 2400); // نزول تدريجي هادئ للقراءة مع الأغنية
+            });
+        }
+
+        // المرحلة 4: الصورة وعبارة جايز الحلم يكون حقيقة
+        document.getElementById("next-btn").addEventListener("click", () => {
+            switchStage("photo");
+            // الانتقال التلقائي للعداد بعد 6 ثوانٍ
+            setTimeout(() => {
+                startCounterAndEnding();
+            }, 6000);
+        });
+
+        // المرحلة 5 و 6: العداد الزمني والجملة الختامية المضيئة
+        function startCounterAndEnding() {
+            switchStage("counter");
+            updateCounter();
+            setInterval(updateCounter, 1000);
+
+            // إظهار الجملة الختامية بتأثير مضيء بعد ثانيتين من تشغيل العداد
+            setTimeout(() => {
+                document.getElementById("final-quote-box").classList.add("reveal");
+            }, 2200);
+        }
+
+        function updateCounter() {
+            const now = new Date();
+            const diff = Math.abs(now - START_DATE);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById("days").textContent = days;
+            document.getElementById("hours").textContent = hours;
+            document.getElementById("minutes").textContent = minutes;
+            document.getElementById("seconds").textContent = seconds;
+        }
+
+        /* ==========================================
+           4. خلفية 3D متحركة (مفاتيح بيانو مضيئة + قلوب ونجوم)
+           ========================================== */
+        const canvas = document.getElementById("bg-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 14 + 8;
+                this.speedY = Math.random() * 1.2 + 0.4;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.opacity = Math.random() * 0.5 + 0.15;
+                this.isHeart = Math.random() > 0.35;
+                this.color = Math.random() > 0.5 ? "#ff2a85" : "#00f5d4";
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                if (this.y < -30) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = this.color;
+                if (this.isHeart) {
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText("❤", this.x, this.y);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size / 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 45; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // رسم تأثير أمواج/مفاتيح بيانو خفيفة 3D في الأسفل
+            const time = Date.now() * 0.002;
+            const keysCount = 18;
+            const keyWidth = canvas.width / keysCount;
+            for (let i = 0; i < keysCount; i++) {
+                const wave = Math.sin(time + i * 0.5) * 18 + 25;
+                ctx.fillStyle = i % 2 === 0 ? "rgba(255, 42, 133, 0.06)" : "rgba(0, 245, 212, 0.05)";
+                ctx.fillRect(i * keyWidth + 2, canvas.height - wave, keyWidth - 4, wave);
+            }
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+    </script>
+</body>
+</html>
